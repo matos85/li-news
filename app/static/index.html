@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Личный календарь и новости</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand__eyebrow">Персональный кабинет</div>
+          <h1>Личный календарь и новости</h1>
+          <p>
+            Привычки, календарь, развлечения и адаптивная лента реальных новостей —
+            с прозрачным объяснением, почему материал оказался выше.
+          </p>
+        </div>
+        <div class="profile-chip" id="profileChip"></div>
+      </header>
+
+      <main class="grid">
+        <section class="tile">
+          <div class="tile__head">
+            <div>
+              <h2 class="tile__title">Профиль</h2>
+              <p class="tile__hint">Дата рождения → возраст и знак зодиака. Интересы влияют на ленту.</p>
+            </div>
+          </div>
+          <form id="profileForm">
+            <div class="form-row">
+              <label>
+                Имя
+                <input id="nameInput" type="text" maxlength="120" placeholder="Как к вам обращаться" />
+              </label>
+              <label>
+                Дата рождения
+                <input id="birthInput" type="date" required />
+              </label>
+            </div>
+            <div>
+              <div class="muted" style="margin: 10px 0 8px">Интересы</div>
+              <div class="chips" id="interestChips"></div>
+            </div>
+            <div class="btn-row" style="margin-top: 12px">
+              <button class="btn" type="submit">Сохранить профиль</button>
+            </div>
+            <p class="state--error" id="profileError" style="min-height: 1.2em; margin: 8px 0 0"></p>
+          </form>
+        </section>
+
+        <section class="tile">
+          <div class="tile__head">
+            <div>
+              <h2 class="tile__title">Календарь</h2>
+              <p class="tile__hint">Выбранный день: <strong id="selectedDayLabel">—</strong></p>
+            </div>
+          </div>
+          <div class="calendar">
+            <div class="calendar__nav">
+              <button class="btn btn--ghost" type="button" id="prevMonth">←</button>
+              <div class="calendar__month" id="calendarMonth"></div>
+              <button class="btn btn--ghost" type="button" id="nextMonth">→</button>
+            </div>
+            <div class="calendar__grid" id="calendarGrid"></div>
+          </div>
+        </section>
+
+        <section class="tile">
+          <div class="tile__head">
+            <div>
+              <h2 class="tile__title">Привычки</h2>
+              <p class="tile__hint">Отметки привязаны к выбранному дню и сохраняются в SQLite.</p>
+            </div>
+          </div>
+          <form id="habitForm" class="btn-row">
+            <input id="habitTitle" type="text" placeholder="Новая привычка" maxlength="200" style="flex: 1" />
+            <button class="btn" type="submit">Добавить</button>
+          </form>
+          <div class="habit-list" id="habitList"></div>
+        </section>
+
+        <section class="tile tile--wide">
+          <div class="tile__head">
+            <div>
+              <h2 class="tile__title">Развлечения дня</h2>
+              <p class="tile__hint">Установка и гороскоп по дню. Таро и кубик — только после действия.</p>
+            </div>
+            <span class="badge badge--fun">не новости</span>
+          </div>
+          <div class="fun-block" id="funContent"></div>
+        </section>
+
+        <section class="tile">
+          <div class="tile__head">
+            <div>
+              <h2 class="tile__title">Адаптация</h2>
+              <p class="tile__hint">Веса тегов после отметок «интересно / не интересно».</p>
+            </div>
+          </div>
+          <div id="adaptationPanel"></div>
+          <div class="btn-row">
+            <button class="btn btn--danger" type="button" id="btnResetAdaptation">Сбросить адаптацию</button>
+          </div>
+          <p class="muted" id="storageHint"></p>
+        </section>
+
+        <section class="tile tile--full">
+          <div class="tile__head">
+            <div>
+              <h2 class="tile__title">Новости</h2>
+              <p class="tile__hint">
+                Реальные RSS-ленты. Подборка учитывает интересы профиля и веса адаптации.
+                Причина ранжирования раскрывается у каждой карточки.
+              </p>
+            </div>
+            <button class="btn btn--ghost" type="button" id="btnReloadNews">Обновить</button>
+          </div>
+          <div class="news-status" id="newsStatus">Ожидание загрузки…</div>
+          <div class="news-list" id="newsList"></div>
+        </section>
+
+        <section class="tile tile--full">
+          <div class="tile__head">
+            <div>
+              <h2 class="tile__title">Правила системы</h2>
+              <p class="tile__hint">Кратко: как считаются новости и повтор развлечений.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <h3 class="tile__title" style="font-size: 1rem">Адаптация</h3>
+              <ul class="rules" id="rulesList"></ul>
+            </div>
+            <div>
+              <h3 class="tile__title" style="font-size: 1rem">Развлечения</h3>
+              <ul class="rules" id="entRules"></ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="/static/js/app.js" defer></script>
+  </body>
+</html>
